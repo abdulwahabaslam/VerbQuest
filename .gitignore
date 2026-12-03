@@ -5,3 +5,5 @@ data-pipeline/raw
 
 *.tsbuildinfo
 __pycache__/
+
+.vercel

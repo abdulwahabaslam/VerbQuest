@@ -48,7 +48,7 @@ function ConjugationSheet({ verb }: { verb: Verb }) {
   const { praesens, praeteritum } = verb.conjugations;
   return (
     <section aria-labelledby="conj-heading" className="mt-8">
-      <h2 id="conj-heading" className="text-xl font-semibold">
+      <h2 id="conj-heading" className="text-xl font-medium">
         Conjugation
       </h2>
       <div className="card mt-3 overflow-x-auto">
@@ -143,7 +143,7 @@ export default function VerbDetailPage() {
       </Link>
 
       <header>
-        <h1 className="font-display text-4xl font-semibold tracking-tight">{verb.infinitive}</h1>
+        <h1 className="font-display text-4xl font-medium tracking-tight">{verb.infinitive}</h1>
         {translation ? (
           <p className="mt-2 text-xl" lang={translation.language} dir={textDirection(translation.language)}>
             {translation.items.join(', ')}
@@ -169,7 +169,7 @@ export default function VerbDetailPage() {
 
       {verb.isSample ? (
         <aside className="card mt-6 border-signal/70 p-4 text-sm" aria-label="Data notice">
-          <strong className="font-semibold">Sample entry.</strong>{' '}
+          <strong className="font-medium">Sample entry.</strong>{' '}
           <span className="text-muted">
             These forms were entered by hand and haven't been checked against Wiktionary or Duden.
           </span>
@@ -179,7 +179,7 @@ export default function VerbDetailPage() {
       <ConjugationSheet verb={verb} />
 
       <section className="mt-8" aria-labelledby="grammar-heading">
-        <h2 id="grammar-heading" className="text-xl font-semibold">
+        <h2 id="grammar-heading" className="text-xl font-medium">
           Grammar
         </h2>
         <dl className="mt-3 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
@@ -204,7 +204,7 @@ export default function VerbDetailPage() {
 
       {verb.senses.length > 1 ? (
         <section className="mt-8" aria-labelledby="meanings-heading">
-          <h2 id="meanings-heading" className="text-xl font-semibold">
+          <h2 id="meanings-heading" className="text-xl font-medium">
             Meanings
           </h2>
           <ol className="mt-3 grid max-w-prose list-decimal gap-2 pl-6">
@@ -219,7 +219,7 @@ export default function VerbDetailPage() {
       ) : null}
 
       <section className="mt-8" aria-labelledby="examples-heading">
-        <h2 id="examples-heading" className="text-xl font-semibold">
+        <h2 id="examples-heading" className="text-xl font-medium">
           Examples
         </h2>
         {verb.examples.length === 0 ? (
@@ -255,10 +255,10 @@ export default function VerbDetailPage() {
 
       {related.length ? (
         <section className="mt-8" aria-labelledby="related-heading">
-          <h2 id="related-heading" className="text-xl font-semibold">
+          <h2 id="related-heading" className="text-xl font-medium">
             Related verbs
           </h2>
-          <ul className="mt-3 grid gap-2">
+          <ul className="list mt-3">
             {related.map((r) => (
               <li key={r.id}>
                 <VerbRow verb={r} language={language} />
@@ -270,7 +270,7 @@ export default function VerbDetailPage() {
 
       {verb.dataSources.length ? (
         <section className="mt-8" aria-labelledby="sources-heading">
-          <h2 id="sources-heading" className="text-xl font-semibold">
+          <h2 id="sources-heading" className="text-xl font-medium">
             Sources
           </h2>
           <ul className="mt-3 grid gap-1 text-sm text-muted">
