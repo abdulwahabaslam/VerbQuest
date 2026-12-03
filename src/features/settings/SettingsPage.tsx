@@ -71,7 +71,7 @@ export default function SettingsPage() {
       <PageHeader title="Settings" />
 
       <section aria-labelledby="prefs" className="card mb-6 p-5">
-        <h2 id="prefs" className="text-xl font-semibold">
+        <h2 id="prefs" className="text-xl font-medium">
           Preferences
         </h2>
 
@@ -138,7 +138,7 @@ export default function SettingsPage() {
       </section>
 
       <section aria-labelledby="data" className="card p-5">
-        <h2 id="data" className="text-xl font-semibold">
+        <h2 id="data" className="text-xl font-medium">
           Your data
         </h2>
         <p className="mt-2 max-w-prose text-sm text-muted">

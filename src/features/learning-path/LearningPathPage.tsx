@@ -32,19 +32,19 @@ export default function LearningPathPage() {
         intro="Work through the topics in order. Later topics unlock as you pass earlier ones."
       />
       {levels.map((level) => (
-        <section key={level} className="mb-8" aria-labelledby={`level-${level}`}>
-          <h2 id={`level-${level}`} className="mb-3 text-xl font-semibold">
+        <section key={level} className="mb-10" aria-labelledby={`level-${level}`}>
+          <h2 id={`level-${level}`} className="text-xl font-medium">
             Level {level}
           </h2>
           {(() => {
             const lp = perLevel.find((p) => p.level === level);
             return lp ? (
-              <p className="mb-3 text-sm text-muted">
+              <p className="mb-3 mt-1 text-sm text-muted tabular-nums">
                 {lp.completed} of {lp.total} topics completed
               </p>
             ) : null;
           })()}
-          <ol className="grid gap-2">
+          <ol className="list">
             {topics
               .filter((t) => t.level === level)
               .map((topic) => {
@@ -52,21 +52,23 @@ export default function LearningPathPage() {
                 const best = progress.topicResults[topic.id]?.bestAccuracy;
                 return (
                   <li key={topic.id}>
-                    <Link
-                      to={`/path/${topic.id}`}
-                      className="card flex items-center justify-between gap-4 p-4 transition-colors hover:border-accent"
-                    >
-                      <span>
-                        <span className="block font-display text-lg font-semibold">{topic.title}</span>
-                        <span className="block text-sm text-muted">{topic.description}</span>
-                        <span className="mt-1 block text-sm text-muted">
-                          {topic.verbIds.length} verbs, about {topic.estimatedMinutes} minutes
+                    <Link to={`/path/${topic.id}`} className="list-row">
+                      <span className="min-w-0">
+                        <span className={`block font-display text-lg font-medium ${s === 'locked' ? 'text-muted' : ''}`}>
+                          {topic.title}
+                        </span>
+                        <span className="block text-sm text-muted">
+                          {topic.description} {topic.verbIds.length} verbs, about {topic.estimatedMinutes} minutes
                         </span>
                       </span>
-                      <span className="chip shrink-0 gap-1.5">
-                        {s === 'locked' ? <Lock size={12} aria-hidden /> : null}
-                        {s === 'completed' ? <Check size={12} aria-hidden /> : null}
-                        {s === 'locked' ? 'Locked' : s === 'completed' ? `Completed, best ${Math.round((best ?? 0) * 100)}%` : 'Available'}
+                      <span
+                        className={`flex shrink-0 items-center gap-1.5 text-sm tabular-nums ${
+                          s === 'available' ? 'font-medium text-accent' : s === 'completed' ? 'text-ink' : 'text-muted'
+                        }`}
+                      >
+                        {s === 'locked' ? <Lock size={14} aria-hidden /> : null}
+                        {s === 'completed' ? <Check size={14} aria-hidden /> : null}
+                        {s === 'locked' ? 'Locked' : s === 'completed' ? `Completed · best ${Math.round((best ?? 0) * 100)}%` : 'Available'}
                       </span>
                     </Link>
                   </li>

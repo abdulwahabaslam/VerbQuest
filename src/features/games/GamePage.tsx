@@ -96,7 +96,7 @@ export function GameList({ topicId }: { topicId: string | null }) {
     <ul className="grid gap-3 sm:grid-cols-3">
       {PLAYABLE_GAMES.map((g) => (
         <li key={g.id} className="card flex flex-col p-4">
-          <h2 className="font-display text-lg font-semibold">{g.title}</h2>
+          <h2 className="font-display text-lg font-medium">{g.title}</h2>
           <p className="mt-1 flex-1 text-sm text-muted">{g.description}</p>
           <Link to={`/play/${g.id}${suffix}`} className="btn btn-primary mt-4">
             Play {g.title}
@@ -105,7 +105,7 @@ export function GameList({ topicId }: { topicId: string | null }) {
       ))}
       {topicId ? null : (
         <li className="card flex flex-col p-4">
-          <h2 className="font-display text-lg font-semibold">{REVISION_GAME.title}</h2>
+          <h2 className="font-display text-lg font-medium">{REVISION_GAME.title}</h2>
           <p className="mt-1 flex-1 text-sm text-muted">
             {REVISION_GAME.description} {due} {due === 1 ? 'verb is' : 'verbs are'} due.
           </p>
@@ -185,7 +185,7 @@ function QuestionCard({
 
   return (
     <div className="card p-5">
-      <p lang={q.promptLang} dir={textDirection(q.promptLang)} className="font-display text-2xl font-semibold">
+      <p lang={q.promptLang} dir={textDirection(q.promptLang)} className="font-display text-2xl font-medium">
         {q.prompt}
       </p>
       {q.detail ? (
@@ -227,7 +227,7 @@ function QuestionCard({
             <label htmlFor="answer" className="text-sm font-medium">Your answer</label>
             <input
               id="answer"
-              className="rounded-md border border-line bg-surface px-3 py-2"
+              className="h-10 rounded-md border border-line bg-surface px-3"
               value={text}
               onChange={(e) => setText(e.target.value)}
               readOnly={feedback}
@@ -317,7 +317,7 @@ function Summary({
               : `You need ${Math.round(topic.passingScore * 100)}% to pass ${topic.title}. Try again.`}
           </p>
         ) : null}
-        {outcome?.levelUp ? <p role="status" className="mt-2 text-sm font-medium">Level up! You are now level {outcome.levelUp}.</p> : null}
+        {outcome?.levelUp ? <p role="status" className="mt-2 text-sm font-medium">Level up: you're now level {outcome.levelUp}</p> : null}
         {outcome?.achievements.length ? (
           <p role="status" className="mt-2 text-sm font-medium">
             Achievement unlocked: {outcome.achievements.map((id) => ACHIEVEMENTS.find((a) => a.id === id)?.title ?? id).join(', ')}
