@@ -9,6 +9,7 @@ export default {
       colors: {
         paper: channel('paper'),
         surface: channel('surface'),
+        raised: channel('raised'),
         ink: channel('ink'),
         muted: channel('muted'),
         line: channel('line'),

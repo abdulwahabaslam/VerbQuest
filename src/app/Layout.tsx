@@ -11,10 +11,10 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
 
 export function Layout() {
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[14rem_1fr]">
+    <div className="min-h-screen md:grid md:grid-cols-[15rem_1fr]">
       <aside className="hidden border-r border-line bg-surface md:block">
         <div className="sticky top-0 flex h-screen flex-col px-4 py-6">
-          <p className="px-3 font-display text-2xl font-semibold tracking-tight">VerbQuest</p>
+          <p className="px-3 font-display text-2xl font-medium tracking-tight">VerbQuest</p>
           <nav aria-label="Main" className="mt-8 flex flex-col gap-1">
             {NAV.map(({ to, label, icon: Icon, end }) => (
               <NavLink
@@ -23,7 +23,7 @@ export function Layout() {
                 end={end}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                    isActive ? 'bg-ink text-paper' : 'text-muted hover:bg-paper hover:text-ink'
+                    isActive ? 'bg-raised text-ink ring-1 ring-inset ring-line' : 'text-muted hover:bg-raised hover:text-ink'
                   }`
                 }
               >
@@ -35,7 +35,7 @@ export function Layout() {
         </div>
       </aside>
 
-      <main className="mx-auto w-full max-w-4xl px-4 pb-28 pt-6 md:px-10 md:pb-12 md:pt-10">
+      <main className="w-full max-w-5xl px-4 pb-28 pt-6 md:px-12 md:pb-12 md:pt-10">
         <Outlet />
       </main>
 

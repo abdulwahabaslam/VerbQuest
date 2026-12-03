@@ -3,3 +3,7 @@ dist
 data-pipeline/raw
 *.log
 
+*.tsbuildinfo
+__pycache__/
+
+.vercel

@@ -11,7 +11,7 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "base Url": ".",
+    "baseUrl": ".",
     "paths": { "@/*": ["src/*"] }
   },
   "include": ["src", "vite.config.ts"]
