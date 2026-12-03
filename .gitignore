@@ -3,3 +3,5 @@ dist
 data-pipeline/raw
 *.log
 
+*.tsbuildinfo
+__pycache__/

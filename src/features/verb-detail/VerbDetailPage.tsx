@@ -202,6 +202,22 @@ export default function VerbDetailPage() {
         })}
       </section>
 
+      {verb.senses.length > 1 ? (
+        <section className="mt-8" aria-labelledby="meanings-heading">
+          <h2 id="meanings-heading" className="text-xl font-semibold">
+            Meanings
+          </h2>
+          <ol className="mt-3 grid max-w-prose list-decimal gap-2 pl-6">
+            {verb.senses.map((sense) => (
+              <li key={sense.id}>
+                {sense.translations.en?.[0] ?? 'Not available'}
+                {sense.note ? <span className="block text-sm text-muted">{sense.note}</span> : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
       <section className="mt-8" aria-labelledby="examples-heading">
         <h2 id="examples-heading" className="text-xl font-semibold">
           Examples
@@ -246,6 +262,30 @@ export default function VerbDetailPage() {
             {related.map((r) => (
               <li key={r.id}>
                 <VerbRow verb={r} language={language} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {verb.dataSources.length ? (
+        <section className="mt-8" aria-labelledby="sources-heading">
+          <h2 id="sources-heading" className="text-xl font-semibold">
+            Sources
+          </h2>
+          <ul className="mt-3 grid gap-1 text-sm text-muted">
+            {verb.dataSources.map((src) => (
+              <li key={src.name}>
+                {src.url ? (
+                  <a href={src.url} className="underline" target="_blank" rel="noreferrer">
+                    {src.name}
+                  </a>
+                ) : (
+                  src.name
+                )}
+                {src.license ? ` · ${src.license}` : ''}
+                {src.retrievedAt ? ` · retrieved ${src.retrievedAt}` : ''}
+                {src.note ? ` · ${src.note}` : ''}
               </li>
             ))}
           </ul>
