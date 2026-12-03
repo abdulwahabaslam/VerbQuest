@@ -3,29 +3,33 @@
 @tailwind utilities;
 
 /* Colour tokens are space-separated RGB channels so Tailwind opacity modifiers work. */
+/* Exercise-book palette: warm paper and ink in light, graphite in dark. Yellow is the highlighter
+   and only marks verb forms; blue is the one interface accent. */
 :root {
-  --paper: 237 241 246;
-  --surface: 255 255 255;
-  --ink: 20 33 61;
-  --muted: 84 99 125;
-  --line: 213 221 232;
+  --paper: 247 244 238;
+  --surface: 253 251 247;
+  --raised: 239 233 223;
+  --ink: 31 27 22;
+  --muted: 94 85 74;
+  --line: 225 220 211;
   --signal: 255 199 0;
   --accent: 51 69 200;
-  --good: 15 123 108;
-  --warn: 176 58 46;
+  --good: 22 128 74;
+  --warn: 196 48 43;
   color-scheme: light;
 }
 
 :root.dark {
-  --paper: 15 22 35;
-  --surface: 23 32 51;
-  --ink: 232 237 245;
-  --muted: 147 161 186;
-  --line: 38 50 74;
+  --paper: 20 20 21;
+  --surface: 25 25 27;
+  --raised: 35 35 37;
+  --ink: 237 237 237;
+  --muted: 161 161 166;
+  --line: 40 40 42;
   --signal: 255 199 0;
   --accent: 143 162 255;
-  --good: 76 194 174;
-  --warn: 255 138 122;
+  --good: 76 195 138;
+  --warn: 229 72 77;
   color-scheme: dark;
 }
 
@@ -38,6 +42,10 @@
   h3 {
     @apply font-display;
   }
+  /* One stroke for every lucide icon (CSS beats the SVG attribute). */
+  .lucide {
+    stroke-width: 1.5;
+  }
   :focus-visible {
     outline: 2px solid rgb(var(--accent));
     outline-offset: 2px;
@@ -47,19 +55,26 @@
 
 @layer components {
   .card {
-    @apply rounded-lg border border-line bg-surface;
+    @apply rounded-xl border border-line bg-surface;
+  }
+  /* A list inside one card, rows split by hairlines (topics, verbs, games). */
+  .list {
+    @apply overflow-hidden rounded-xl border border-line bg-surface divide-y divide-line;
+  }
+  .list-row {
+    @apply flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-raised;
   }
   .chip {
-    @apply inline-flex items-center rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-muted;
+    @apply inline-flex items-center rounded border border-line px-1.5 py-0.5 text-xs text-muted tabular-nums;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
     @apply bg-ink text-paper hover:bg-ink/90;
   }
   .btn-quiet {
-    @apply border border-line bg-surface text-ink hover:border-ink/40;
+    @apply border border-line bg-surface text-ink hover:bg-raised;
   }
   /* Highlighter marker: letters that differ from the verb stem, or the verb in an example. */
   .changed {

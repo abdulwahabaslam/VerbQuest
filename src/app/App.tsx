@@ -12,7 +12,7 @@ import { ProgressProvider, ServicesProvider, type AppServices } from './provider
 function NotFound() {
   return (
     <div>
-      <h1 className="text-3xl font-semibold">Page not found</h1>
+      <h1 className="text-3xl font-medium">Page not found</h1>
       <p className="mt-2 text-muted">There's nothing at this address.</p>
       <Link to="/" className="btn btn-primary mt-5">
         Go to the dashboard

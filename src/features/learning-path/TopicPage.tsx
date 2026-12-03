@@ -60,7 +60,7 @@ export default function TopicPage() {
 
       {topic.objectives?.length ? (
         <section className="mb-6" aria-labelledby="objectives">
-          <h2 id="objectives" className="mb-2 text-xl font-semibold">
+          <h2 id="objectives" className="mb-2 text-xl font-medium">
             What you will learn
           </h2>
           <ul className="list-disc pl-5 text-sm">
@@ -73,13 +73,13 @@ export default function TopicPage() {
 
       {topic.notes?.length ? (
         <section className="mb-6" aria-labelledby="notes">
-          <h2 id="notes" className="mb-3 text-xl font-semibold">
+          <h2 id="notes" className="mb-3 text-xl font-medium">
             Learning notes
           </h2>
           <div className="grid gap-3">
             {topic.notes.map((n) => (
               <article key={n.id} className="card p-4">
-                <h3 className="font-display text-lg font-semibold">{n.title}</h3>
+                <h3 className="font-display text-lg font-medium">{n.title}</h3>
                 <p className="mt-1 text-sm">{n.text[progress.preferences.translationLanguage] ?? n.text.en}</p>
                 {n.examples?.length ? (
                   <ul className="mt-2 grid gap-1 text-sm">
@@ -98,7 +98,7 @@ export default function TopicPage() {
       ) : null}
 
       <section className="mb-6" aria-labelledby="practice">
-        <h2 id="practice" className="mb-3 text-xl font-semibold">Practice</h2>
+        <h2 id="practice" className="mb-3 text-xl font-medium">Practice</h2>
         {unlocked ? (
           <GameList topicId={topic.id} />
         ) : (
@@ -106,7 +106,7 @@ export default function TopicPage() {
         )}
       </section>
 
-      <h2 className="mb-3 text-xl font-semibold">Verbs in this topic</h2>
+      <h2 className="mb-3 text-xl font-medium">Verbs in this topic</h2>
       <ul className="grid gap-2">
         {verbs.map((verb) => (
           <li key={verb.id}>

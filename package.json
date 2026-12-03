@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.json --noEmit",
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx",
-    "data:sample": "python3 data-pipeline/sample/build_sample_verbs.py"
+    "data:sample": "python3 data-pipeline/sample/build_sample_verbs.py",
+    "data:fetch": "python3 data-pipeline/fetch_sources.py",
+    "data:build": "python3 -X utf8 data-pipeline/build_dataset.py"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",

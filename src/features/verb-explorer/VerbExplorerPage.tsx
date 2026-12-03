@@ -15,8 +15,8 @@ function Toggle({ pressed, onClick, children }: { pressed: boolean; onClick: () 
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
-        pressed ? 'border-ink bg-ink text-paper' : 'border-line bg-surface text-muted hover:border-ink/40'
+      className={`h-8 rounded-md border px-3 text-sm font-medium transition-colors ${
+        pressed ? 'border-ink/40 bg-raised text-ink' : 'border-line bg-surface text-muted hover:bg-raised hover:text-ink'
       }`}
     >
       {children}
@@ -84,7 +84,7 @@ export default function VerbExplorerPage() {
           onChange={(e) => setText(e.target.value)}
           placeholder="Search verbs or meanings"
           aria-label="Search verbs or meanings"
-          className="w-full rounded-md border border-line bg-surface py-2.5 pl-10 pr-3 placeholder:text-muted"
+          className="h-10 w-full rounded-md border border-line bg-surface pl-10 pr-3 placeholder:text-muted"
         />
       </div>
 
@@ -107,7 +107,7 @@ export default function VerbExplorerPage() {
           id="verb-type"
           value={type}
           onChange={(e) => setType(e.target.value as VerbType | '')}
-          className="rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+          className="h-8 rounded-md border border-line bg-surface px-2 text-sm text-muted"
         >
           <option value="">Any type</option>
           {TYPES.map((t) => (
@@ -123,7 +123,7 @@ export default function VerbExplorerPage() {
           id="verb-aux"
           value={auxiliary}
           onChange={(e) => setAuxiliary(e.target.value as AuxiliaryVerb | '')}
-          className="rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+          className="h-8 rounded-md border border-line bg-surface px-2 text-sm text-muted"
         >
           <option value="">Any auxiliary</option>
           <option value="haben">haben</option>
@@ -132,7 +132,7 @@ export default function VerbExplorerPage() {
         </select>
       </div>
 
-      <p role="status" className="mb-3 mt-5 text-sm text-muted">
+      <p role="status" className="mb-3 mt-5 text-sm text-muted tabular-nums">
         {results.data ? `${sorted.length} ${sorted.length === 1 ? 'verb' : 'verbs'}` : 'Loading…'}
       </p>
 
@@ -146,7 +146,7 @@ export default function VerbExplorerPage() {
           ) : null}
         </div>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="list">
           {sorted.map((verb) => (
             <li key={verb.id}>
               <VerbRow verb={verb} language={language} />

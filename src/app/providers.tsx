@@ -79,7 +79,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   if (error) {
     return (
       <main className="mx-auto max-w-lg p-8">
-        <h1 className="text-2xl font-semibold">Can't open your saved progress</h1>
+        <h1 className="text-2xl font-medium">Can't open your saved progress</h1>
         <p className="mt-3 text-muted">
           VerbQuest stores progress in your browser's IndexedDB, and it isn't available right now. Private
           browsing windows often block it. Open VerbQuest in a normal window, then try again.
