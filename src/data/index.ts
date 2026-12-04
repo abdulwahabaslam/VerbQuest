@@ -28,3 +28,5 @@ export async function createRepositories(
 
 
 export type { Repositories };
+
+export { readSupabaseConfig, createSupabaseServices, type SupabaseConfig } from './supabase';

@@ -1,5 +1,6 @@
-import { Gamepad2, Library, Route as RouteIcon, Settings, Home, type LucideIcon } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { CircleUser, Gamepad2, Library, Route as RouteIcon, Settings, Home, type LucideIcon } from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from './auth';
 
 const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/', label: 'Dashboard', icon: Home, end: true },
@@ -8,6 +9,21 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/verbs', label: 'Verbs', icon: Library },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
+
+/** Sidebar footer: who is signed in, or a way to sign in. Hidden when this build has no accounts. */
+function AccountLink() {
+  const auth = useAuth();
+  if (!auth.enabled || !auth.ready) return null;
+  return (
+    <Link
+      to={auth.user ? '/settings#account' : '/account/sign-in'}
+      className="mt-auto flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted hover:bg-raised hover:text-ink"
+    >
+      <CircleUser size={18} aria-hidden />
+      <span className="min-w-0 truncate">{auth.user ? auth.user.email ?? 'Your account' : 'Sign in'}</span>
+    </Link>
+  );
+}
 
 export function Layout() {
   return (
@@ -32,6 +48,7 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
+          <AccountLink />
         </div>
       </aside>
 
