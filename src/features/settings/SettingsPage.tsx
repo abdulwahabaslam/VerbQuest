@@ -6,6 +6,7 @@ import { toLocalDateString } from '../../core/util/dates';
 import { languageLabel } from '../shared/translation';
 import { PageHeader } from '../shared/ui';
 import { useAsync } from '../shared/useAsync';
+import { AccountSection } from './AccountSection';
 
 const THEMES: { value: Preferences['theme']; label: string }[] = [
   { value: 'system', label: 'Match my device' },
@@ -69,6 +70,8 @@ export default function SettingsPage() {
   return (
     <div>
       <PageHeader title="Settings" />
+
+      <AccountSection />
 
       <section aria-labelledby="prefs" className="card mb-6 p-5">
         <h2 id="prefs" className="text-xl font-medium">

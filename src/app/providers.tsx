@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { AuthService } from '../core/auth';
 import type { Repositories } from '../core/repositories';
 import type { UserProgress } from '../core/types';
 
@@ -7,6 +8,8 @@ export interface AppServices {
   repositories: Repositories;
   exportProgress(): Promise<string>;
   importProgress(json: string): Promise<void>;
+  /** Present only when this build has account settings; otherwise the app is local-only. */
+  auth?: AuthService | null;
 }
 
 const ServicesContext = createContext<AppServices | null>(null);

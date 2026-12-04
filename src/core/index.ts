@@ -1,4 +1,5 @@
 export * from './types';
+export * from './auth';
 export * from './repositories';
 export * from './util/text';
 export * from './util/dates';
