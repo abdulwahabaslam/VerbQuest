@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { AuthService } from '../core/auth';
 import type { Repositories } from '../core/repositories';
+import type { SyncService } from '../core/sync';
 import type { UserProgress } from '../core/types';
 
 /** Everything the UI needs from the outside world, wired up in main.tsx. */
@@ -7,6 +9,10 @@ export interface AppServices {
   repositories: Repositories;
   exportProgress(): Promise<string>;
   importProgress(json: string): Promise<void>;
+  /** Present only when this build has account settings; otherwise the app is local-only. */
+  auth?: AuthService | null;
+  /** Cloud sync for signed-in learners; absent when the app is local-only. */
+  sync?: SyncService | null;
 }
 
 const ServicesContext = createContext<AppServices | null>(null);
@@ -41,7 +47,7 @@ export function useProgress(): ProgressValue {
 }
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const { repositories } = useServices();
+  const { repositories, sync } = useServices();
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -54,6 +60,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setError(null);
     reload().catch((e: unknown) => setError(e instanceof Error ? e : new Error(String(e))));
   }, [reload, attempt]);
+
+  // Sync can replace progress (cloud copy, merge, sign-out); show the new data when it does.
+  useEffect(() => sync?.onProgressReplaced((next) => setProgress(next)), [sync]);
 
   const update = useCallback(
     async (updater: (current: UserProgress) => UserProgress) => {

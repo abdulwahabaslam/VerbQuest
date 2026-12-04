@@ -3,3 +3,7 @@ data-pipeline/
 node_modules/
 dist/
 *.tsbuildinfo
+# Local env files never leave this machine; Vercel gets its values from Project Settings.
+.env
+.env.*
+!.env.example
