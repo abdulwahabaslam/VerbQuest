@@ -1,4 +1,5 @@
 import type { AuthService } from '../../core/auth';
+import type { CloudProgressStore, SupabaseTableClient } from './SupabaseProgressStore';
 
 /** Public, browser-safe settings. Only the project URL and the anon (publishable) key belong here. */
 export interface SupabaseConfig {
@@ -15,16 +16,21 @@ export function readSupabaseConfig(env: Record<string, string | undefined>): Sup
 
 export interface SupabaseServices {
   auth: AuthService;
+  progressStore: CloudProgressStore;
 }
 
 /** The only place that loads the Supabase library. It is fetched lazily, so local-only users never download it. */
 export async function createSupabaseServices(config: SupabaseConfig): Promise<SupabaseServices> {
-  const [{ createClient }, { SupabaseAuthService }] = await Promise.all([
+  const [{ createClient }, { SupabaseAuthService }, { SupabaseProgressStore }] = await Promise.all([
     import('@supabase/supabase-js'),
     import('./SupabaseAuthService'),
+    import('./SupabaseProgressStore'),
   ]);
   const client = createClient(config.url, config.anonKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
   });
-  return { auth: new SupabaseAuthService(client.auth) };
+  // The client's generated query types are too deep for a structural check; SupabaseTableClient lists
+  // exactly the calls SupabaseProgressStore makes, and the repository tests exercise them with a fake.
+  const table = client as unknown as SupabaseTableClient;
+  return { auth: new SupabaseAuthService(client.auth), progressStore: new SupabaseProgressStore(table) };
 }

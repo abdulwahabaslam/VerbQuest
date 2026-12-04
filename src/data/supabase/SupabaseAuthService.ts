@@ -39,7 +39,7 @@ export interface SupabaseAuthLike {
     options?: { emailRedirectTo?: string; data?: Record<string, unknown> };
   }): Result<{ user: SupaUser | null; session: SupaSession | null }>;
   signInWithPassword(input: { email: string; password: string }): Result<{ user: SupaUser | null; session: SupaSession | null }>;
-  signOut(): Promise<{ error: SupaError | null }>;
+  signOut(options?: { scope?: 'global' | 'local' | 'others' }): Promise<{ error: SupaError | null }>;
   resetPasswordForEmail(email: string, options?: { redirectTo?: string }): Result<unknown>;
   updateUser(input: { password: string }): Result<{ user: SupaUser | null }>;
 }
@@ -142,7 +142,8 @@ export class SupabaseAuthService implements AuthService {
   }
 
   async signOut(): Promise<void> {
-    await call(async () => ({ data: null, error: (await this.auth.signOut()).error }));
+    // 'local' ends this device's session without a network round trip, so signing out works offline.
+    await call(async () => ({ data: null, error: (await this.auth.signOut({ scope: 'local' })).error }));
   }
 
   async requestPasswordReset(email: string, redirectTo: string): Promise<void> {

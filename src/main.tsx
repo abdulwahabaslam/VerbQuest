@@ -13,12 +13,16 @@ async function start() {
   if (!container) throw new Error('Missing #root element');
 
   const supabaseConfig = readSupabaseConfig(import.meta.env);
-  const [repositories, supabase] = await Promise.all([
-    createRepositories(),
-    supabaseConfig ? createSupabaseServices(supabaseConfig).catch(() => null) : null,
-  ]);
+  const supabase = supabaseConfig
+    ? await createSupabaseServices(supabaseConfig).catch((error: unknown) => {
+        console.warn('Accounts unavailable, running local-only:', error);
+        return null;
+      })
+    : null;
+  const repositories = await createRepositories(undefined, undefined, supabase ? { store: supabase.progressStore } : undefined);
   const services: AppServices = {
     auth: supabase?.auth ?? null,
+    sync: repositories.sync,
     repositories,
     exportProgress: () => exportProgress(repositories.progress),
     importProgress: async (json) => {

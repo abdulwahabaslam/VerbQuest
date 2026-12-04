@@ -16,12 +16,14 @@ import {
 import type { Dataset } from '../src/core/types';
 import { SupabaseAuthService, type SupabaseAuthLike } from '../src/data/supabase/SupabaseAuthService';
 import { readSupabaseConfig } from '../src/data/supabase/client';
+import { SupabaseProgressStore } from '../src/data/supabase/SupabaseProgressStore';
+import { FakeSupabase } from './helpers/fakeSupabase';
 
 const { cleanup, fireEvent, render, screen, waitFor } = await import('@testing-library/react');
 const { MemoryRouter } = await import('react-router-dom');
 const { App } = await import('../src/app/App');
 const { createRepositories } = await import('../src/data');
-const { MemoryStore, exportProgress, importProgress } = await import('../src/persistence');
+const { MemoryStore, createEmptyProgress, exportProgress, importProgress } = await import('../src/persistence');
 
 after(() => dom.window.close());
 afterEach(() => cleanup());
@@ -182,21 +184,27 @@ class FakeAuth implements AuthService {
 
 const dataset: Dataset = JSON.parse(readFileSync(new URL('../src/data/sample/dataset.sample.json', import.meta.url), 'utf8'));
 
-async function open(path: string, auth: AuthService | null) {
-  const repositories = await createRepositories({ load: async () => dataset }, new MemoryStore());
+async function open(path: string, auth: AuthService | null, cloud?: FakeSupabase, store = new MemoryStore()) {
+  const repositories = await createRepositories(
+    { load: async () => dataset },
+    store,
+    cloud ? { store: new SupabaseProgressStore(cloud.client()), debounceMs: 0 } : undefined,
+  );
   const services = {
     repositories,
     auth,
+    sync: repositories.sync,
     exportProgress: () => exportProgress(repositories.progress),
     importProgress: async (json: string) => {
       await importProgress(repositories.progress, json);
     },
   };
-  return render(
+  const view = render(
     <MemoryRouter initialEntries={[path]}>
       <App services={services} />
     </MemoryRouter>,
   );
+  return { ...view, repositories };
 }
 
 const input = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
@@ -316,5 +324,61 @@ describe('account pages', () => {
     fireEvent.submit(screen.getByRole('form', { name: 'Choose a new password' }));
     await screen.findByText('Password changed');
     await waitFor(() => assert.deepEqual(auth.calls, ['update another password']));
+  });
+});
+
+describe('cloud sync in the app', () => {
+  const progressWithXp = (xp: number) => ({
+    ...createEmptyProgress(['a1-basic-everyday']),
+    xp,
+    gameHistory: [
+      {
+        id: `g${xp}`,
+        gameId: 'meaning-match' as const,
+        topicId: null,
+        playedAt: '2026-11-01T10:00:00.000Z',
+        durationMs: 1000,
+        answers: [],
+        accuracy: 1,
+        score: xp,
+        xpEarned: xp,
+      },
+    ],
+  });
+
+  test('asks before combining device and account progress, then applies the merge', async () => {
+    const cloud = new FakeSupabase();
+    cloud.sessionUser = 'u1';
+    cloud.writeAsOtherDevice('u1', progressWithXp(90));
+    const store = new MemoryStore();
+    await store.set('progress', progressWithXp(25));
+    const auth = new FakeAuth();
+    auth.user = { id: 'u1', email: 'learner@example.com' };
+
+    await open('/', auth, cloud, store);
+    const heading = await screen.findByRole('heading', { name: 'Your account and this device have different progress' });
+    await waitFor(() => assert.ok(document.activeElement === heading));
+    assert.equal(cloud.cloudXp('u1'), 90, 'nothing uploaded before the learner answers');
+    fireEvent.click(screen.getByRole('button', { name: 'Combine both' }));
+    // Compare booleans: a failing assert on a DOM element makes node diff the whole tree, which takes seconds.
+    await waitFor(() => assert.ok(!screen.queryByText('Your account and this device have different progress')));
+    await waitFor(() => assert.equal(cloud.rows.get('u1')?.revision, 2));
+    const merged = cloud.rows.get('u1')?.data as { gameHistory: { id: string }[] };
+    assert.deepEqual(merged.gameHistory.map((g) => g.id).sort(), ['g25', 'g90']);
+  });
+
+  test('signing out uploads, then removes the progress from this device', async () => {
+    const cloud = new FakeSupabase();
+    cloud.sessionUser = 'u1';
+    cloud.writeAsOtherDevice('u1', progressWithXp(40));
+    const auth = new FakeAuth();
+    auth.user = { id: 'u1', email: 'learner@example.com' };
+
+    const { repositories } = await open('/settings', auth, cloud);
+    await waitFor(async () => assert.equal((await repositories.progress.getProgress()).xp, 40));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await screen.findByRole('link', { name: 'Create an account' });
+    await waitFor(async () => assert.equal((await repositories.progress.getProgress()).xp, 0));
+    assert.equal(cloud.cloudXp('u1'), 40, 'the account keeps it');
   });
 });

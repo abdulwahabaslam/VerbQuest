@@ -1,6 +1,11 @@
 import type { LanguageCode } from './verb';
 
-export const PROGRESS_SCHEMA_VERSION = 1;
+/**
+ * Version of the UserProgress shape. Bump it when the shape changes and add a step to
+ * core/progress/schema.ts `migrateProgress`, which import and cloud sync both use.
+ * 1: original shape. 2: adds updatedAt and preferencesUpdatedAt (needed to merge devices).
+ */
+export const PROGRESS_SCHEMA_VERSION = 2;
 
 export type GameId =
   | 'meaning-match'
@@ -91,5 +96,9 @@ export interface UserProgress {
   personalBests: Partial<Record<GameId, number>>;
   achievementIds: string[];
   preferences: Preferences;
+  /** ISO time of the last change to anything in this record; null on a profile that was never changed. */
+  updatedAt: string | null;
+  /** ISO time the settings (preferences and daily goal target) last changed; decides which device's settings win a merge. */
+  preferencesUpdatedAt: string | null;
 }
 

@@ -12,6 +12,7 @@ import VerbDetailPage from '../features/verb-detail/VerbDetailPage';
 import VerbExplorerPage from '../features/verb-explorer/VerbExplorerPage';
 import { AuthProvider } from './auth';
 import { Layout } from './Layout';
+import { SyncBridge } from './sync';
 import { ProgressProvider, ServicesProvider, type AppServices } from './providers';
 
 function NotFound() {
@@ -31,6 +32,7 @@ export function App({ services }: { services: AppServices }) {
     <ServicesProvider services={services}>
       <AuthProvider service={services.auth}>
       <ProgressProvider>
+        <SyncBridge />
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<DashboardPage />} />
