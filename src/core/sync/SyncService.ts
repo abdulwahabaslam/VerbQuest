@@ -35,4 +35,12 @@ export interface SyncService {
   flush(): Promise<boolean>;
   /** Removes the signed-in account's progress from this device (used on sign-out, after the learner agreed). */
   forgetDevice(): Promise<void>;
+  /** The account's cloud copy exactly as stored (for "download my data"); null when there is none or nobody is signed in. */
+  getCloudCopy(): Promise<CloudCopy | null>;
+}
+
+export interface CloudCopy {
+  revision: number;
+  schemaVersion: unknown;
+  data: unknown;
 }

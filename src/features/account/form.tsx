@@ -42,6 +42,46 @@ export function Field({
   );
 }
 
+/** A labelled checkbox; the label may contain links. Errors are tied to it like Field's. */
+export function CheckboxField({
+  children,
+  error,
+  checked,
+  onChange,
+}: {
+  children: ReactNode;
+  error?: string | null;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  const id = useId();
+  const errorId = error ? `${id}-error` : undefined;
+  return (
+    <div className="grid gap-1">
+      <div className="flex items-start gap-3">
+        <input
+          id={id}
+          type="checkbox"
+          className="mt-1 h-4 w-4 shrink-0 accent-accent"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={errorId}
+          required
+        />
+        <label htmlFor={id} className="text-sm">
+          {children}
+        </label>
+      </div>
+      {error ? (
+        <p id={errorId} className="pl-7 text-sm text-warn">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /** Form-level error. role="alert" announces it, and focus moves to it so keyboard users land on it. */
 export function FormError({ message }: { message: string | null }) {
   const ref = useRef<HTMLDivElement>(null);

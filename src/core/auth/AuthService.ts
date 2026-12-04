@@ -3,6 +3,10 @@
 export interface AuthUser {
   id: string;
   email: string | null;
+  /** ISO time the account was created, when known. */
+  createdAt?: string | null;
+  /** What the learner agreed to at sign-up, as stored with the account. */
+  consent?: SignUpRecord | null;
 }
 
 /** `recovery` means the user arrived from a password-reset link and should choose a new password. */
@@ -26,6 +30,7 @@ export type AuthErrorCode =
   | 'email-taken'
   | 'weak-password'
   | 'rate-limited'
+  | 'session-expired'
   | 'network'
   | 'unknown';
 
@@ -50,6 +55,13 @@ export interface AuthService {
   requestPasswordReset(email: string, redirectTo: string): Promise<void>;
   /** Sets a new password for the signed-in (or recovering) user. */
   updatePassword(password: string): Promise<void>;
+  /** Checks the signed-in user's password again before a destructive step. Throws invalid-credentials if wrong. */
+  verifyPassword(password: string): Promise<void>;
+  /**
+   * Permanently deletes the signed-in user's account and synced progress. Done by a server-side step
+   * (the browser has no permission to delete users). Does not sign out; the caller does that.
+   */
+  deleteAccount(): Promise<void>;
 }
 
 export const MIN_PASSWORD_LENGTH = 8;

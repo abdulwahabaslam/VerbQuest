@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { MIN_PASSWORD_LENGTH } from '../../core/auth';
-import { AccountShell, Field, FormError, FormNotice, RequireAccounts, errorText, isEmail, siteUrl } from './form';
+import { MINIMUM_ACCOUNT_AGE, POLICY_VERSION } from '../privacy/policy';
+import { AccountShell, CheckboxField, Field, FormError, FormNotice, RequireAccounts, errorText, isEmail, siteUrl } from './form';
 
-type Errors = { email?: string; password?: string; confirm?: string };
+type Errors = { email?: string; password?: string; confirm?: string; policy?: string; age?: string };
 
 export default function SignUpPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [acceptedPolicy, setAcceptedPolicy] = useState(false);
+  const [confirmedAge, setConfirmedAge] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Errors>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,6 +53,8 @@ export default function SignUpPage() {
           if (password.length < MIN_PASSWORD_LENGTH)
             errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
           if (confirm !== password) errors.confirm = 'The passwords don’t match.';
+          if (!acceptedPolicy) errors.policy = 'Accept the privacy policy to create an account.';
+          if (!confirmedAge) errors.age = `Accounts are for people aged ${MINIMUM_ACCOUNT_AGE} or older.`;
           setFieldErrors(errors);
           if (Object.keys(errors).length) {
             setError('Check the highlighted fields.');
@@ -58,7 +63,12 @@ export default function SignUpPage() {
           setError(null);
           setBusy(true);
           try {
-            const result = await auth.service.signUp(email, password, {}, siteUrl('/'));
+            const result = await auth.service.signUp(
+              email,
+              password,
+              { policyVersion: POLICY_VERSION, policyAcceptedAt: new Date().toISOString(), ageConfirmed: true },
+              siteUrl('/'),
+            );
             if (result.needsConfirmation) setSentTo(email.trim());
           } catch (e) {
             setError(errorText(e));
@@ -102,6 +112,16 @@ export default function SignUpPage() {
                 error={fieldErrors.confirm}
                 required
               />
+              <CheckboxField checked={confirmedAge} onChange={setConfirmedAge} error={fieldErrors.age}>
+                I am {MINIMUM_ACCOUNT_AGE} or older.
+              </CheckboxField>
+              <CheckboxField checked={acceptedPolicy} onChange={setAcceptedPolicy} error={fieldErrors.policy}>
+                I have read and accept the{' '}
+                <Link to="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2">
+                  privacy policy (opens in a new tab)
+                </Link>
+                .
+              </CheckboxField>
               <button type="submit" className="btn btn-primary justify-self-start" disabled={busy}>
                 {busy ? 'Creating account…' : 'Create account'}
               </button>
