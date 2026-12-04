@@ -11,6 +11,8 @@ export type AuthValue =
       user: AuthUser | null;
       /** The user followed a password-reset link and should set a new password. */
       recovering: boolean;
+      /** The stored session couldn't be read. Treat the user as unknown, not as signed out. */
+      sessionError: boolean;
       clearRecovery(): void;
     };
 
@@ -25,6 +27,7 @@ export function AuthProvider({ service, children }: { service: AuthService | nul
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [recovering, setRecovering] = useState(false);
+  const [sessionError, setSessionError] = useState(false);
 
   useEffect(() => {
     if (!service) return;
@@ -32,13 +35,14 @@ export function AuthProvider({ service, children }: { service: AuthService | nul
     const unsubscribe = service.onChange((next, change) => {
       if (!live) return;
       setUser(next);
+      setSessionError(false);
       if (change === 'recovery') setRecovering(true);
       if (change === 'signed-out') setRecovering(false);
     });
     service
       .getUser()
       .then((u) => live && setUser(u))
-      .catch(() => live && setUser(null))
+      .catch(() => live && setSessionError(true))
       .finally(() => live && setReady(true));
     return () => {
       live = false;
@@ -47,7 +51,7 @@ export function AuthProvider({ service, children }: { service: AuthService | nul
   }, [service]);
 
   const value: AuthValue = service
-    ? { enabled: true, service, ready, user, recovering, clearRecovery: () => setRecovering(false) }
+    ? { enabled: true, service, ready, user, recovering, sessionError, clearRecovery: () => setRecovering(false) }
     : { enabled: false };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
