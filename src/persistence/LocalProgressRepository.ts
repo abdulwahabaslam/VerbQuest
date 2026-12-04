@@ -8,11 +8,10 @@ import {
 } from '../core/types';
 import { daysBetween, toLocalDateString } from '../core/util/dates';
 import { applyTopicProgression } from '../core/util/progression';
-import { applyReview, newAchievementIds } from '../core/progress';
+import { HISTORY_LIMIT, applyReview, newAchievementIds, stampChanges } from '../core/progress';
 import type { KeyValueStore } from './KeyValueStore';
 
 const PROGRESS_KEY = 'progress';
-const HISTORY_LIMIT = 500;
 
 export interface LocalProgressOptions {
   /** Topics unlocked on a fresh profile (normally the first topic of the path). */
@@ -37,6 +36,8 @@ export function createEmptyProgress(initialUnlocked: string[], dailyGoalXp = 50)
     personalBests: {},
     achievementIds: [],
     preferences: { translationLanguage: 'en', theme: 'system' },
+    updatedAt: null,
+    preferencesUpdatedAt: null,
   };
 }
 
@@ -76,8 +77,9 @@ export class LocalProgressRepository implements ProgressRepository {
   private async read(): Promise<UserProgress> {
     const stored = await this.store.get<UserProgress>(PROGRESS_KEY);
     if (!stored) return this.fresh();
-    // Fill any fields added in later versions without discarding stored data.
-    return { ...this.fresh(), ...stored };
+    // Fill any fields added in later versions without discarding stored data. The only shape change so far
+    // (v2) added nullable timestamps, which `fresh()` supplies.
+    return { ...this.fresh(), ...stored, schemaVersion: PROGRESS_SCHEMA_VERSION };
   }
 
   getProgress(): Promise<UserProgress> {
@@ -86,7 +88,8 @@ export class LocalProgressRepository implements ProgressRepository {
 
   updateProgress(updater: (current: UserProgress) => UserProgress): Promise<UserProgress> {
     return this.enqueue(async () => {
-      const next = updater(await this.read());
+      const current = await this.read();
+      const next = stampChanges(current, updater(current), this.now().toISOString());
       await this.store.set(PROGRESS_KEY, next);
       return next;
     });
@@ -169,7 +172,17 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   resetProgress(): Promise<UserProgress> {
-    return this.replaceProgress(this.fresh());
+    return this.replaceProgress({ ...this.fresh(), updatedAt: this.now().toISOString() });
+  }
+
+  /** Removes stored progress, so the next read returns a fresh profile. */
+  clear(): Promise<void> {
+    return this.enqueue(() => this.store.delete(PROGRESS_KEY));
+  }
+
+  /** A fresh profile for this app's learning path, without touching storage. */
+  emptyProgress(): UserProgress {
+    return this.fresh();
   }
 }
 

@@ -14,6 +14,7 @@
     "data:build": "python3 -X utf8 data-pipeline/build_dataset.py"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^0.460.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
