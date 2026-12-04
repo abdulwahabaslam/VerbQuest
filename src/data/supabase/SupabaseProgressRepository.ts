@@ -7,7 +7,7 @@ import {
   sameProgress,
   summarizeProgress,
 } from '../../core/progress';
-import type { ConflictChoice, SyncService, SyncState } from '../../core/sync';
+import type { CloudCopy, ConflictChoice, SyncService, SyncState } from '../../core/sync';
 import { PROGRESS_SCHEMA_VERSION, type GameResult, type UserProgress } from '../../core/types';
 import type { KeyValueStore, LocalProgressRepository } from '../../persistence';
 import { CloudError, type CloudProgressStore } from './SupabaseProgressStore';
@@ -236,6 +236,10 @@ export class SupabaseProgressRepository implements ProgressRepository, SyncServi
     this.invalidRevision = null;
     await this.enqueue(() => this.clearDevice());
     this.setState({ kind: 'off' });
+  }
+
+  async getCloudCopy(): Promise<CloudCopy | null> {
+    return this.userId ? this.cloud.fetch(this.userId) : null;
   }
 
   /** Resolves when queued sync work is done (used by tests). */

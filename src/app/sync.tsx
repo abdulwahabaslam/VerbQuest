@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { CloudOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ProgressSummary } from '../core/progress';
 import type { ConflictChoice, SyncService, SyncState } from '../core/sync';
@@ -171,4 +172,57 @@ export function SyncNotice() {
     );
   }
   return null;
+}
+
+function statusText(state: SyncState): { text: string; retry: boolean } | null {
+  switch (state.kind) {
+    case 'pending':
+      // 'waiting' is the short pause before an upload; showing it would flicker after every round.
+      if (state.reason === 'offline') return { text: 'Not synced: you’re offline. Progress is saved on this device.', retry: true };
+      if (state.reason === 'error') return { text: 'Not synced: the server didn’t respond. Retrying.', retry: true };
+      return null;
+    case 'conflict':
+      return { text: 'Not synced: choose which progress to keep.', retry: false };
+    case 'blocked':
+      return { text: 'Not synced: see the message below.', retry: false };
+    case 'signed-out-unsynced':
+      return { text: 'Not synced: sign in to upload your latest progress.', retry: false };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Small "not synced" indicator. The live region stays mounted so screen readers hear when syncing
+ * stops or recovers; it is empty (and invisible) while everything is in the cloud.
+ */
+export function SyncStatus() {
+  const { sync } = useServices();
+  const state = useSyncState();
+  const [trying, setTrying] = useState(false);
+  if (!sync) return null;
+  const status = statusText(state);
+  return (
+    <div role="status" aria-live="polite" className={status ? 'mb-4 flex justify-end' : 'sr-only'}>
+      {status ? (
+        <p className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-muted">
+          <CloudOff size={16} aria-hidden className="text-warn" />
+          <span>{status.text}</span>
+          {status.retry ? (
+            <button
+              type="button"
+              className="font-medium text-ink underline underline-offset-2"
+              disabled={trying}
+              onClick={() => {
+                setTrying(true);
+                void sync.flush().finally(() => setTrying(false));
+              }}
+            >
+              {trying ? 'Trying…' : 'Try now'}
+            </button>
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  );
 }

@@ -1,5 +1,7 @@
 import { Download, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../app/auth';
 import { useProgress, useRepositories, useServices } from '../../app/providers';
 import type { Preferences } from '../../core/types';
 import { toLocalDateString } from '../../core/util/dates';
@@ -19,6 +21,8 @@ const GOALS = [20, 50, 100, 200];
 export default function SettingsPage() {
   const repos = useRepositories();
   const services = useServices();
+  const auth = useAuth();
+  const signedIn = auth.enabled && auth.user !== null;
   const { progress, update, reload, reset } = useProgress();
   const languages = useAsync(() => repos.translations.getAvailableLanguages(), [repos]);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -145,7 +149,12 @@ export default function SettingsPage() {
           Your data
         </h2>
         <p className="mt-2 max-w-prose text-sm text-muted">
-          Progress is stored only in this browser. Export it to back it up or move it to another device.
+          {signedIn
+            ? 'Progress is saved in this browser and in your account. Export it to keep your own backup.'
+            : 'Progress is stored only in this browser. Export it to back it up or move it to another device.'}{' '}
+          <Link to="/privacy" className="underline underline-offset-2">
+            Privacy policy
+          </Link>
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" className="btn btn-quiet" onClick={() => void download()}>
