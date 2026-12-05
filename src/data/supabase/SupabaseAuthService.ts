@@ -16,9 +16,12 @@ interface SupaUser {
   id: string;
   email?: string | null;
   identities?: unknown[] | null;
+  created_at?: string;
+  user_metadata?: Record<string, unknown> | null;
 }
 interface SupaSession {
   user: SupaUser;
+  access_token?: string;
 }
 interface SupaError {
   message: string;
@@ -44,7 +47,24 @@ export interface SupabaseAuthLike {
   updateUser(input: { password: string }): Result<{ user: SupaUser | null }>;
 }
 
-const toUser = (u: SupaUser): AuthUser => ({ id: u.id, email: u.email ?? null });
+const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
+
+function toUser(u: SupaUser): AuthUser {
+  const m = u.user_metadata ?? {};
+  const consent: SignUpRecord = {
+    policyVersion: str(m.policy_version),
+    policyAcceptedAt: str(m.policy_accepted_at),
+    ageConfirmed: typeof m.age_confirmed === 'boolean' ? m.age_confirmed : undefined,
+  };
+  const hasConsent = Object.values(consent).some((v) => v !== undefined);
+  return { id: u.id, email: u.email ?? null, createdAt: u.created_at ?? null, consent: hasConsent ? consent : null };
+}
+
+export interface SupabaseAuthOptions {
+  /** Server-side endpoint that deletes the account (see api/delete-account.ts). */
+  deleteEndpoint?: string;
+  fetch?: typeof fetch;
+}
 
 const MESSAGES: Record<AuthErrorCode, string> = {
   'invalid-credentials': 'That email and password don\u2019t match an account.',
@@ -52,6 +72,7 @@ const MESSAGES: Record<AuthErrorCode, string> = {
   'email-taken': 'An account with this email already exists. Try signing in instead.',
   'weak-password': 'Choose a longer password that is harder to guess.',
   'rate-limited': 'Too many attempts. Wait a few minutes and try again.',
+  'session-expired': 'Your session has ended. Sign in again and retry.',
   network: 'Can\u2019t reach the account server. Check your connection and try again.',
   unknown: 'Something went wrong. Try again in a moment.',
 };
@@ -99,7 +120,16 @@ const CHANGES: Record<string, AuthChange> = {
 };
 
 export class SupabaseAuthService implements AuthService {
-  constructor(private readonly auth: SupabaseAuthLike) {}
+  private readonly deleteEndpoint: string;
+  private readonly fetchFn: typeof fetch;
+
+  constructor(
+    private readonly auth: SupabaseAuthLike,
+    options: SupabaseAuthOptions = {},
+  ) {
+    this.deleteEndpoint = options.deleteEndpoint ?? '/api/delete-account';
+    this.fetchFn = options.fetch ?? ((input, init) => fetch(input, init));
+  }
 
   async getUser(): Promise<AuthUser | null> {
     const { session } = await call(() => this.auth.getSession());
@@ -152,5 +182,31 @@ export class SupabaseAuthService implements AuthService {
 
   async updatePassword(password: string): Promise<void> {
     await call(() => this.auth.updateUser({ password }));
+  }
+
+  async verifyPassword(password: string): Promise<void> {
+    const { session } = await call(() => this.auth.getSession());
+    const email = session?.user.email;
+    if (!email) throw new AuthError('session-expired', MESSAGES['session-expired']);
+    await call(() => this.auth.signInWithPassword({ email, password }));
+  }
+
+  async deleteAccount(): Promise<void> {
+    const { session } = await call(() => this.auth.getSession());
+    if (!session?.access_token) throw new AuthError('session-expired', MESSAGES['session-expired']);
+    let response: Response;
+    try {
+      // The user's own access token proves who is asking; the server holds the only key that can delete users.
+      response = await this.fetchFn(this.deleteEndpoint, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+    } catch {
+      throw new AuthError('network', MESSAGES.network);
+    }
+    if (response.ok) return;
+    if (response.status === 401) throw new AuthError('session-expired', MESSAGES['session-expired']);
+    if (response.status === 429) throw new AuthError('rate-limited', MESSAGES['rate-limited']);
+    throw new AuthError('unknown', 'Your account couldn’t be deleted. Try again in a few minutes, or write to us if it keeps failing.');
   }
 }

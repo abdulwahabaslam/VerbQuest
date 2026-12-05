@@ -1,7 +1,7 @@
 import { CircleUser, Gamepad2, Library, Route as RouteIcon, Settings, Home, type LucideIcon } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from './auth';
-import { SyncNotice } from './sync';
+import { SyncNotice, SyncStatus } from './sync';
 
 const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/', label: 'Dashboard', icon: Home, end: true },
@@ -54,8 +54,15 @@ export function Layout() {
       </aside>
 
       <main className="w-full max-w-5xl px-4 pb-28 pt-6 md:px-12 md:pb-12 md:pt-10">
+        <SyncStatus />
         <SyncNotice />
         <Outlet />
+        <footer className="mt-12 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-4 text-sm text-muted">
+          <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">
+            Privacy
+          </Link>
+          <span>No ads, analytics or tracking.</span>
+        </footer>
       </main>
 
       <nav
