@@ -7,6 +7,7 @@ import DashboardPage from '../features/dashboard/DashboardPage';
 import GamePage from '../features/games/GamePage';
 import LearningPathPage from '../features/learning-path/LearningPathPage';
 import TopicPage from '../features/learning-path/TopicPage';
+import PrivacyPage from '../features/privacy/PrivacyPage';
 import SettingsPage from '../features/settings/SettingsPage';
 import VerbDetailPage from '../features/verb-detail/VerbDetailPage';
 import VerbExplorerPage from '../features/verb-explorer/VerbExplorerPage';
@@ -43,6 +44,7 @@ export function App({ services }: { services: AppServices }) {
             <Route path="play" element={<GamePage />} />
             <Route path="play/:gameId" element={<GamePage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="privacy" element={<PrivacyPage />} />
             <Route path="account/sign-in" element={<SignInPage />} />
             <Route path="account/sign-up" element={<SignUpPage />} />
             <Route path="account/reset-password" element={<ResetPasswordPage />} />
