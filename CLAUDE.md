@@ -16,6 +16,7 @@ npm run build       # tsc -b && vite build
 npm run data:fetch  # downloads dataset sources (~800 MB) into data-pipeline/raw (git-ignored)
 npm run data:build  # rebuilds src/data/processed/dataset.json + docs/data-quality-report.md (Python stdlib + pdftotext)
 npm run data:sample # regenerates the hand-authored src/data/sample/dataset.sample.json
+npm run data:split  # derives src/data/generated/dataset-{index,details}.json from dataset.json (runs before dev/build)
 ```
 
 Run a single test file: `npx tsx --test tests/games.test.ts`. Filter by test name: `npx tsx --test --test-name-pattern="pattern" tests/games.test.ts`.
@@ -26,7 +27,7 @@ Tests use Node's built-in runner (`node:test` + `node:assert/strict`), not Jest 
 
 Layering, which must be kept:
 - `src/core/` is framework-free: domain types, repository interfaces (`VerbRepository`, `TopicRepository`, `TranslationRepository`, `ProgressRepository`), validators, pure game engine (`core/games`: question generation, session state machine, seeded random) and progression logic (`core/progress`: XP levels, achievements, Leitner SRS). It is typechecked separately with no DOM/React types, so keep React out of it.
-- `src/data/local/` holds the JSON-backed repository implementations over a `DatasetStore`. Only `bundledDatasetSource.ts` knows where the dataset JSON lives (it dynamically imports `src/data/processed/dataset.json`).
+- `src/data/local/` holds the JSON-backed repository implementations over a `DatasetStore`. Only `bundledDatasetSource.ts` knows where the dataset JSON lives: it fetches `src/data/generated/dataset-index.json` (topics + verb summaries, needed by every page) and, only when full verbs are asked for, `dataset-details.json`. Both are derived from `processed/dataset.json` by `scripts/split-dataset.ts` (git-ignored, never hand-edited) via `splitDataset`/`joinDataset` in `core/types/dataset.ts`. `VerbRepository` returns `VerbSummary` (`VERB_SUMMARY_FIELDS`) from `getVerbSummaries`, `getVerbSummariesByTopic` and `searchVerbs`; methods returning full `Verb`s load the details, so use them only where conjugations, examples or notes are shown. A `DatasetSource` without `loadIndex` (tests) derives the index from `load()`.
 - `src/persistence/` defines `KeyValueStore`, the only abstraction over IndexedDB (`IndexedDbStore`, plus `MemoryStore` for tests). It also has `LocalProgressRepository` (serialised writes, streaks, XP) and the versioned JSON export/import.
 - `src/data/supabase/` is the only code that imports `@supabase/supabase-js` (lazily, via `createSupabaseServices`). `SupabaseProgressRepository` implements `ProgressRepository` and `SyncService` by wrapping `LocalProgressRepository`: local write first, debounced upload with retries, optimistic concurrency on `revision`, and a user prompt on conflicts. Core-side contracts are `core/auth` (`AuthService`) and `core/sync` (`SyncService`); the UI reaches them via `useAuth()` (`src/app/auth.tsx`) and `useSyncState()` (`src/app/sync.tsx`).
 - `src/data/index.ts` `createRepositories(source, store, cloud?)` and `src/main.tsx` are the composition root. They are the only places that choose concrete implementations.

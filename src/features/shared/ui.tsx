@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { Verb, VerbType } from '../../core/types';
+import type { VerbSummary, VerbType } from '../../core/types';
 import { pickTranslation, textDirection, verbPath } from './translation';
 
 export function PageHeader({ title, intro }: { title: string; intro?: ReactNode }) {
@@ -57,7 +57,7 @@ export function typeLabel(type: VerbType | null): string {
 }
 
 /** In lists a missing level shows nothing; on the verb page it says so in quiet text. */
-export function CefrBadge({ verb, inList = false }: { verb: Verb; inList?: boolean }) {
+export function CefrBadge({ verb, inList = false }: { verb: VerbSummary; inList?: boolean }) {
   if (!verb.cefr) return inList ? null : <span className="text-xs text-muted">Level not available</span>;
   const verified = verb.cefr.confidence === 'verified' || verb.cefr.confidence === 'sourced';
   return (
@@ -71,7 +71,7 @@ export function CefrBadge({ verb, inList = false }: { verb: Verb; inList?: boole
   );
 }
 
-export function VerbRow({ verb, language }: { verb: Verb; language: string }) {
+export function VerbRow({ verb, language }: { verb: VerbSummary; language: string }) {
   const translation = pickTranslation(verb, language);
   return (
     <Link to={verbPath(verb.id)} className="list-row items-baseline">

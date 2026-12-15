@@ -13,7 +13,7 @@ export default function TopicPage() {
   const state = useAsync(
     async () => ({
       topic: await repos.topics.getTopicById(topicId),
-      verbs: await repos.verbs.getVerbsByTopic(topicId),
+      verbs: await repos.verbs.getVerbSummariesByTopic(topicId),
       allTopics: await repos.topics.getAllTopics(),
     }),
     [repos, topicId],

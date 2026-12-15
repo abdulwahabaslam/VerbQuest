@@ -141,7 +141,7 @@ export function RequireAccounts({ title, children }: { title: string; children: 
         <p className="text-muted">
           Accounts aren't available in this version of VerbQuest. Your progress is saved on this device.
         </p>
-        <Link to="/" className="btn btn-primary mt-5">
+        <Link to="/dashboard" className="btn btn-primary mt-5">
           Go to the dashboard
         </Link>
       </AccountShell>

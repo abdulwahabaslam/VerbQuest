@@ -21,7 +21,7 @@ export default function NewPasswordPage() {
               <FormNotice title="Password changed">
                 <p>Your new password is saved and you're signed in.</p>
               </FormNotice>
-              <Link to="/" className="btn btn-primary mt-5">
+              <Link to="/dashboard" className="btn btn-primary mt-5">
                 Go to the dashboard
               </Link>
             </AccountShell>

@@ -1,10 +1,12 @@
 import { CircleUser, Gamepad2, Library, Route as RouteIcon, Settings, Home, type LucideIcon } from 'lucide-react';
+import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Loading } from '../features/shared/ui';
 import { useAuth } from './auth';
 import { SyncNotice, SyncStatus } from './sync';
 
 const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
-  { to: '/', label: 'Dashboard', icon: Home, end: true },
+  { to: '/dashboard', label: 'Dashboard', icon: Home },
   { to: '/path', label: 'Path', icon: RouteIcon },
   { to: '/play', label: 'Practice', icon: Gamepad2 },
   { to: '/verbs', label: 'Verbs', icon: Library },
@@ -31,7 +33,9 @@ export function Layout() {
     <div className="min-h-screen md:grid md:grid-cols-[15rem_1fr]">
       <aside className="hidden border-r border-line bg-surface md:block">
         <div className="sticky top-0 flex h-screen flex-col px-4 py-6">
-          <p className="px-3 font-display text-2xl font-medium tracking-tight">VerbQuest</p>
+          <Link to="/" className="px-3 font-display text-2xl font-medium tracking-tight">
+            VerbQuest
+          </Link>
           <nav aria-label="Main" className="mt-8 flex flex-col gap-1">
             {NAV.map(({ to, label, icon: Icon, end }) => (
               <NavLink
@@ -56,10 +60,16 @@ export function Layout() {
       <main className="w-full max-w-5xl px-4 pb-28 pt-6 md:px-12 md:pb-12 md:pt-10">
         <SyncStatus />
         <SyncNotice />
-        <Outlet />
+        {/* Pages load their code on first visit; navigation keeps the current page up meanwhile. */}
+        <Suspense fallback={<Loading />}>
+          <Outlet />
+        </Suspense>
         <footer className="mt-12 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-4 text-sm text-muted">
           <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">
             Privacy
+          </Link>
+          <Link to="/" className="underline underline-offset-2 hover:text-ink">
+            About VerbQuest
           </Link>
           <span>No ads, analytics or tracking.</span>
         </footer>

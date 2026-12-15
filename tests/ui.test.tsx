@@ -22,7 +22,7 @@ g.IS_REACT_ACT_ENVIRONMENT = true;
   removeEventListener() {},
 });
 
-const { cleanup, fireEvent, render, screen, waitFor } = await import('@testing-library/react');
+const { act, cleanup, fireEvent, render, screen, waitFor } = await import('@testing-library/react');
 const { MemoryRouter } = await import('react-router-dom');
 const { App } = await import('../src/app/App');
 const { createRepositories } = await import('../src/data');
@@ -54,12 +54,81 @@ async function open(path: string, store = new MemoryStore()) {
 after(() => dom.window.close());
 
 test('dashboard shows empty progress and the sample-data notice', async () => {
-  await open('/');
+  await open('/dashboard');
   await screen.findByRole('heading', { name: 'Your German verbs' });
   assert.ok(screen.getByText('Sample data.'));
   assert.ok(screen.getByText('0 days'));
   assert.ok(screen.getByText('Basic everyday verbs'));
   assert.ok(screen.getByText('No games yet. Your results will appear here.'));
+  cleanup();
+});
+
+test('the start page is the landing page, outside the app shell, and links to the dashboard', async () => {
+  await open('/');
+  await screen.findByRole('heading', { name: 'German verbs change shape. Learn how they do it.' });
+  const critter = screen.getByRole('img', { name: /changes from gehen to geht, ging and gegangen/ });
+  const forms = [...critter.querySelectorAll('.vc-form text[font-size="32"]')].map((el) => el.textContent);
+  assert.deepEqual(forms, ['gehen', 'geht', 'ging', 'gegangen']);
+  assert.equal(screen.queryByRole('navigation', { name: 'Main' }), null);
+  const starts = screen.getAllByRole('link', { name: 'Start learning' });
+  assert.ok(starts.every((link) => link.getAttribute('href') === '/dashboard'));
+
+  // Header menu: every section link points at a section that exists.
+  const sections = screen.getByRole('navigation', { name: 'Page sections' });
+  for (const link of sections.querySelectorAll('a')) {
+    assert.ok(document.querySelector(link.getAttribute('href') ?? ''), `missing section ${link.getAttribute('href')}`);
+  }
+  // The mobile menu opens and closes from a text button.
+  const menu = screen.getByRole('button', { name: 'Menu' });
+  fireEvent.click(menu);
+  assert.equal(menu.getAttribute('aria-expanded'), 'true');
+  fireEvent.click(screen.getAllByRole('link', { name: 'FAQ' })[1]!);
+  assert.equal(screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded'), 'false');
+
+  // FAQ answers are collapsible, and the footer links into the app.
+  assert.ok(screen.getByRole('heading', { name: 'Questions and answers' }));
+  assert.ok(screen.getByText('Do I need an account?').closest('details'));
+  const footer = screen.getByRole('navigation', { name: 'App' });
+  assert.ok([...footer.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/path'));
+  cleanup();
+});
+
+test('landing page shows without waiting for the dataset; other pages wait for it', async () => {
+  const repositories = await createRepositories({ load: async () => dataset }, new MemoryStore());
+  let release: () => void = () => {};
+  const ready = new Promise<void>((resolve) => (release = resolve));
+  let loads = 0;
+  const services = async () => {
+    loads += 1;
+    await ready;
+    return { repositories, exportProgress: async () => '', importProgress: async () => {} };
+  };
+  const pending = services();
+  const source = () => pending;
+
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <App services={source} />
+    </MemoryRouter>,
+  );
+  await screen.findByRole('heading', { name: 'German verbs change shape. Learn how they do it.' });
+  assert.ok(screen.getByRole('heading', { name: 'Three ways a verb changes shape' }));
+  cleanup();
+
+  await act(async () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <App services={source} />
+      </MemoryRouter>,
+    );
+  });
+  assert.ok(screen.getByText('Loading VerbQuest…'));
+  await act(async () => {
+    release();
+    await pending;
+  });
+  await screen.findByRole('heading', { name: 'Your German verbs' });
+  assert.equal(loads, 1);
   cleanup();
 });
 
@@ -206,7 +275,7 @@ test('dashboard shows level, achievements and due reviews after a round', async 
   }
   await screen.findByText(/Achievement unlocked: First round/);
   cleanup();
-  await open('/', store);
+  await open('/dashboard', store);
   await screen.findByRole('heading', { name: 'Your German verbs' });
   await screen.findByText((_, el) => el?.tagName === 'P' && el.textContent === '1 verb is due for review.');
   assert.ok(screen.getByRole('progressbar', { name: 'Progress to level 2' }));

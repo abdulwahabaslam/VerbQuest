@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { Dataset } from '../src/core/types';
+import { joinDataset, splitDataset, VERB_SUMMARY_FIELDS, type Dataset } from '../src/core/types';
 import { validateVerbs } from '../src/core/validation/validateVerb';
 import { conjugationQuestions, fillBlankQuestions, meaningMatchQuestions, seededRng } from '../src/core/games';
 
@@ -69,4 +69,12 @@ test('the games can build full rounds from the first topic', () => {
   assert.equal(meaningMatchQuestions(verbs, dataset.verbs, 'en', seededRng(1), 10).length, Math.min(10, verbs.length));
   assert.equal(conjugationQuestions(verbs, seededRng(2), 10).length, 10);
   assert.ok(fillBlankQuestions(verbs, 'en', seededRng(3), 10).length >= Math.min(5, verbs.length));
+});
+
+test('the index and details files the app loads rebuild the processed dataset exactly', () => {
+  const { index, details } = splitDataset(dataset);
+  assert.deepEqual(joinDataset(index, details), dataset);
+  // The index holds only summary fields, so pages that only list verbs never need the large details file.
+  for (const verb of index.verbs) assert.deepEqual(Object.keys(verb).sort(), [...VERB_SUMMARY_FIELDS].sort());
+  assert.ok(JSON.stringify(index).length < JSON.stringify(dataset).length / 5, 'index is not much smaller');
 });

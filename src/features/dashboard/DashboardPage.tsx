@@ -18,7 +18,7 @@ export default function DashboardPage() {
   const repos = useRepositories();
   const { progress } = useProgress();
   const state = useAsync(
-    async () => ({ verbs: await repos.verbs.getAllVerbs(), topics: await repos.topics.getAllTopics() }),
+    async () => ({ verbs: await repos.verbs.getVerbSummaries(), topics: await repos.topics.getAllTopics() }),
     [repos],
   );
 

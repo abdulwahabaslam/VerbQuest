@@ -1,4 +1,4 @@
-import type { LanguageCode, Verb } from '../../core/types';
+import type { LanguageCode, VerbSummary } from '../../core/types';
 
 export interface PickedTranslation {
   language: LanguageCode;
@@ -7,7 +7,7 @@ export interface PickedTranslation {
   fellBack: boolean;
 }
 
-export function pickTranslation(verb: Verb, preferred: LanguageCode): PickedTranslation | null {
+export function pickTranslation(verb: Pick<VerbSummary, 'translations'>, preferred: LanguageCode): PickedTranslation | null {
   const own = verb.translations[preferred];
   if (own?.length) return { language: preferred, items: own, fellBack: false };
   const en = verb.translations.en;
