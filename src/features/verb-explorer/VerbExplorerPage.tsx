@@ -36,7 +36,7 @@ export default function VerbExplorerPage() {
   const [separable, setSeparable] = useState(false);
   const [reflexive, setReflexive] = useState(false);
 
-  const all = useAsync(() => repos.verbs.getAllVerbs(), [repos]);
+  const all = useAsync(() => repos.verbs.getVerbSummaries(), [repos]);
   const levelsPresent = useMemo(
     () => CEFR_LEVELS.filter((l) => all.data?.some((v) => v.cefr?.level === l)),
     [all.data],

@@ -313,7 +313,7 @@ describe('account pages', () => {
     const notice = await screen.findByRole('status');
     assert.match(notice.textContent ?? '', /Check your inbox/);
     assert.ok(document.activeElement === notice);
-    assert.deepEqual(auth.calls, ['signUp learner@example.com http://localhost/']);
+    assert.deepEqual(auth.calls, ['signUp learner@example.com http://localhost/dashboard']);
     assert.equal(auth.lastSignUpRecord?.policyVersion, POLICY_VERSION);
     assert.equal(auth.lastSignUpRecord?.ageConfirmed, true);
     assert.ok(Date.parse(auth.lastSignUpRecord?.policyAcceptedAt ?? '') >= before - 1000, 'acceptance time recorded');
@@ -393,7 +393,7 @@ describe('cloud sync in the app', () => {
     const auth = new FakeAuth();
     auth.user = { id: 'u1', email: 'learner@example.com' };
 
-    await open('/', auth, cloud, store);
+    await open('/dashboard', auth, cloud, store);
     const heading = await screen.findByRole('heading', { name: 'Your account and this device have different progress' });
     await waitFor(() => assert.ok(document.activeElement === heading));
     assert.equal(cloud.cloudXp('u1'), 90, 'nothing uploaded before the learner answers');

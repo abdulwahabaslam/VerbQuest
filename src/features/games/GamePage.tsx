@@ -329,7 +329,7 @@ function Summary({
       <div className="flex flex-wrap gap-3">
         <button type="button" className="btn btn-primary" onClick={onAgain}>Play again</button>
         <Link to={topic ? `/path/${topic.id}` : '/play'} className="btn">{topic ? 'Back to topic' : 'Other games'}</Link>
-        <Link to="/" className="btn btn-quiet">Dashboard</Link>
+        <Link to="/dashboard" className="btn btn-quiet">Dashboard</Link>
       </div>
     </div>
   );

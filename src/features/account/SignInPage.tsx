@@ -16,7 +16,7 @@ export default function SignInPage() {
         if (auth.user) {
           return (
             <AccountShell title="You're signed in" intro={`Signed in as ${auth.user.email ?? 'your account'}.`}>
-              <Link to="/" className="btn btn-primary">
+              <Link to="/dashboard" className="btn btn-primary">
                 Go to the dashboard
               </Link>
             </AccountShell>
@@ -37,7 +37,7 @@ export default function SignInPage() {
           setBusy(true);
           try {
             await auth.service.signIn(email, password);
-            navigate('/');
+            navigate('/dashboard');
           } catch (e) {
             setError(errorText(e));
           } finally {

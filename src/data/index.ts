@@ -24,16 +24,20 @@ export interface CloudOptions extends SupabaseProgressOptions {
 export async function createRepositories(
   source: DatasetSource = bundledDatasetSource,
   store: KeyValueStore = new IndexedDbStore(),
-  cloud?: CloudOptions,
+  /** May be a promise, so the dataset index loads while the accounts code is still being fetched. */
+  cloud?: CloudOptions | Promise<CloudOptions | undefined>,
 ): Promise<AppRepositories> {
   const dataset = new DatasetStore(source);
   const topics = new LocalTopicRepository(dataset);
-  const firstTopic = (await topics.getAllTopics())[0];
+  const [allTopics, cloudOptions] = await Promise.all([topics.getAllTopics(), cloud]);
+  const firstTopic = allTopics[0];
   const local = new LocalProgressRepository(store, {
     initialUnlockedTopicIds: firstTopic ? [firstTopic.id] : [],
     getTopics: () => topics.getAllTopics(),
   });
-  const synced = cloud ? new SupabaseProgressRepository(local, store, cloud.store, cloud) : null;
+  const synced = cloudOptions
+    ? new SupabaseProgressRepository(local, store, cloudOptions.store, cloudOptions)
+    : null;
   return {
     verbs: new LocalVerbRepository(dataset),
     topics,

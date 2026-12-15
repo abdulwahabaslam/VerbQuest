@@ -30,13 +30,14 @@ verbquest/
       validation/         Runtime validators for datasets and progress
       util/               Text normalisation, dates, reflexive pronouns
     data/
-      processed/          dataset.json: the generated dataset the app ships
+      processed/          dataset.json: the generated dataset (the pipeline's output)
+      generated/          (git-ignored) dataset-index.json and dataset-details.json, split from it at dev/build
       sample/             Hand-authored sample dataset (tests only)
       local/              JSON-backed repository implementations + DatasetSource
       supabase/           The only code that imports supabase-js: client, SupabaseAuthService,
                           SupabaseProgressStore, SupabaseProgressRepository (lazy-loaded)
     persistence/          KeyValueStore (IndexedDB / memory), LocalProgressRepository, export/import
-    features/             dashboard, learning-path, verb-explorer, games, settings, account, privacy, ...
+    features/             landing, dashboard, learning-path, verb-explorer, games, settings, account, privacy, ...
     app/                  router, providers, layout, AuthProvider (auth.tsx), sync status and prompts (sync.tsx)
   tests/                  Node test runner tests (core, games, progress, UI, processed dataset)
 ```
@@ -48,6 +49,31 @@ and receive implementations through a provider. They never import JSON files or 
 with Supabase configured they choose `SupabaseProgressRepository` (which wraps `LocalProgressRepository`),
 otherwise `LocalProgressRepository`. Only `src/data/supabase/` imports the Supabase client, and only `src/core`
 interfaces (`AuthService`, `SyncService`) reach the UI. `KeyValueStore` is the only thing that knows about IndexedDB.
+
+**Loading the dataset.** The pipeline's `dataset.json` (4.7 MB) is not shipped as is. `scripts/split-dataset.ts`
+(`npm run data:split`, run before `dev` and `build`) splits it with `splitDataset` into `dataset-index.json`
+(metadata, topics and `VerbSummary` records: about 40 KB compressed) and `dataset-details.json` (everything else per
+verb, keyed by id: about 410 KB compressed). `bundledDatasetSource` fetches them as JSON (much cheaper to parse than
+a JavaScript module of the same data); Vite emits them as hashed assets, and `vercel.json` caches `/assets/*` for a
+year. `DatasetStore` loads the index for summaries, topics and translations, and the details only when a method
+returning full `Verb`s is called (games, verb page). Once the app is showing, `App` prefetches the details and the
+main pages' code while the browser is idle (not when the device asks to save data). Pages other than the dashboard
+are lazy chunks.
+
+**Boot and the landing page.** `main.tsx` renders before any data has loaded. It hands `App` a function that starts
+`bootServices()` once and returns the same promise every time; `bootServices` fetches the accounts code and the
+dataset index in parallel. The routes that need data sit under `ServicesBoundary`, which shows "Loading VerbQuest…"
+from its own state rather than a Suspense fallback (React keeps a Suspense fallback up for at least 300 ms). The
+landing page is the start page (`/`, `features/landing`, its own lazy chunk); the dashboard is `/dashboard`. The
+landing page sits outside that boundary, needs no services, and so paints as soon as the app's code has loaded; the
+dataset index is prefetched once the page has loaded and the browser is idle. Sign-up confirmation emails return to
+`/dashboard`, where the accounts code runs and finishes sign-in. Older emails return to `/` with `?code=` or an auth
+token in the hash: `main.tsx` forwards those URLs to `/dashboard` before rendering. Section links such as `/#faq`
+stay on the landing page.
+
+The landing animation is CSS only (transform and opacity, `steps()` timing, no JS loop); it pauses off-screen via
+IntersectionObserver and is removed by the global `prefers-reduced-motion` rule, which leaves a still pose. It uses
+no icons: examples are typeset German forms, highlighted by the same `diffFromStem` rule as the verb tables.
 
 State: React Context for repositories/preferences, Zustand for session state (game sessions) in Phase 2+.
 Routing: React Router. Styling: Tailwind + shadcn/ui. Icons: Lucide.

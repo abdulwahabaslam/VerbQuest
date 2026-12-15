@@ -11,6 +11,11 @@ device, and works offline. An account is optional and only syncs progress betwee
 
 ## What you can do
 
+**Start**
+- **Landing page** (`/`, where the app starts): what VerbQuest is, with an animated verb mascot whose belly changes
+  from *gehen* to *geht*, *ging* and *gegangen*, a section menu, and an FAQ. "Start learning" opens the dashboard
+  (`/dashboard`); the VerbQuest wordmark and the footer link in the app lead back to it.
+
 **Learn**
 - **Learning path**: 71 topics grouped by CEFR level. Each topic has objectives and a short learning note. You
   unlock the next topic by passing the current one.
@@ -77,6 +82,7 @@ npm run typecheck    # three passes: core (no DOM types), whole app, api/ functi
 npm test             # all tests (core, games, progress, sync, accounts, UI, dataset)
 npm run data:fetch   # download the dataset sources (~800 MB, git-ignored)
 npm run data:build   # rebuild src/data/processed/dataset.json and docs/data-quality-report.md
+npm run data:split   # split dataset.json into the index and details files the app loads (runs before dev/build)
 ```
 
 Run one test file with `npx tsx --test tests/games.test.ts`.
@@ -100,7 +106,7 @@ src/
                  progress schema, migration and merge
   data/          repository implementations: local JSON dataset, Supabase sync (the only supabase-js import)
   persistence/   IndexedDB key-value store, local progress repository, backup export/import
-  features/      pages: dashboard, learning path, verb explorer, verb detail, games, settings, account, privacy
+  features/      pages: landing, dashboard, learning path, verb explorer, verb detail, games, settings, account, privacy
   app/           router, layout, providers, auth and sync state
 api/             Vercel serverless function for account deletion
 supabase/        database schema and RLS policies
@@ -147,4 +153,5 @@ CC BY-SA 4.0. Tatoeba sentences keep their individual attribution.
 | 5 | XP levels, achievements, streaks, spaced repetition, Revision | Done |
 | 6 | Real dataset pipeline (1,500 sourced verbs) and quality report | Done |
 | Accounts | Optional sign-in, cloud sync with merge, privacy page, data download, account deletion | Done |
+| Landing | Landing page at `/` with an animated mascot, section menu and FAQ; dashboard at `/dashboard` | Done |
 | 7 | More games, advanced grammar, learning analytics, multilingual polish | Not started |

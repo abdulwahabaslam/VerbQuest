@@ -1,5 +1,7 @@
 node_modules
 dist
+# Derived from src/data/processed/dataset.json by scripts/split-dataset.ts (npm run data:split)
+src/data/generated
 data-pipeline/raw
 *.log
 

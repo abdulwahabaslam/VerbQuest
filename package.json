@@ -4,14 +4,17 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run data:split",
     "dev": "vite",
+    "prebuild": "npm run data:split",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.api.json --noEmit",
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx",
     "data:sample": "python3 data-pipeline/sample/build_sample_verbs.py",
     "data:fetch": "python3 data-pipeline/fetch_sources.py",
-    "data:build": "python3 -X utf8 data-pipeline/build_dataset.py"
+    "data:build": "python3 -X utf8 data-pipeline/build_dataset.py",
+    "data:split": "tsx scripts/split-dataset.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
